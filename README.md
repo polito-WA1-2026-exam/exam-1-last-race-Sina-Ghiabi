@@ -1,48 +1,72 @@
-# Exam #N: "Exam Title"
-## Student: s123456 LASTNAME FIRSTNAME 
+# Exam #1: "Last Race"
+## Student: s339390 Ghiabi Sina
 
 ## React Client Application Routes
 
-- Route `/`: page content and purpose
-- Route `/something/:param`: page content and purpose, param specification
-- ...
+`/`: home page, shows the game instructions. if you're not logged in you can only see this page
+`/login`: login form
+`/setup`: shows the network map with all lines. only for logged in users
+`/play`: the actual game (planning, execution and result are all handled here as states). only for logged in users
+`/ranking`: shows the leaderboard with best scores. only for logged in users
 
 ## API Server
 
-- POST `/api/something`
-  - request parameters and request body content
-  - response body content
-- GET `/api/something`
-  - request parameters
-  - response body content
-- POST `/api/something`
-  - request parameters and request body content
-  - response body content
-- ...
+POST `/api/login`
+  body: `{ username, password }`
+  returns `{ id, username }` or 401 if wrong credentials
+
+POST `/api/logout`
+  returns 204
+
+GET `/api/me`
+  returns `{ id, username }` if there's an active session, otherwise 401
+
+GET `/api/network` (auth required)
+  returns `{ lines, stations }` used in the setup page
+
+GET `/api/network/segments` (auth required)
+  returns all the segments as `{ stationA, stationB }` pairs, used in planning phase
+
+GET `/api/network/events` (auth required)
+  returns all events `{ id, description, effect }`
+
+GET `/api/game/start` (auth required)
+  returns `{ startStationId, destStationId }` randomly chosen with at least 3 segments distance
+
+POST `/api/game/submit` (auth required)
+  body: `{ route, startStationId, destStationId }`
+  validates the route and runs it, returns `{ valid, finalScore, steps }` where each step has `{ from, to, event, effect, coinsAfter }`
+
+GET `/api/game/ranking` (auth required)
+  returns `{ username, best_score }` for each user, sorted by score
 
 ## Database Tables
 
-- Table `users` - contains xx yy zz
-- Table `something` - contains ww qq ss
-- ...
+`lines` - stores the metro lines (id, name, color)
+`stations` - stores all stations (id, name)
+`line_stations` - which stations belong to which line and in what order (line_id, station_id, position)
+`events` - the random events that can happen during a segment (id, description, effect)
+`users` - registered users, passwords are hashed with scrypt (id, username, password, salt)
+`games` - each completed game with the score (id, user_id, start_station_id, dest_station_id, score, created_at)
 
 ## Main React Components
 
-- `ListOfSomething` (in `List.js`): component purpose and main functionality
-- `GreatButton` (in `GreatButton.js`): component purpose and main functionality
-- ...
+`App` (in `App.jsx`): sets up all the routes and checks if the user is already logged in on load. also provides the UserContext
+`Navbar` (in `Navbar.jsx`): the top bar, shows login or logout button depending on auth state
+`Login` (in `Login.jsx`): the login form
+`Setup` (in `Setup.jsx`): just shows the network map image before the game starts
+`Play` (in `Play.jsx`): the main game component, handles planning phase (route building + timer), execution phase (shows steps one by one) and result phase
+`Ranking` (in `Ranking.jsx`): fetches and shows the leaderboard
 
-(only _main_ components, minor ones may be skipped)
-
-## Screenshot
-
-![Screenshot](./img/screenshot.jpg)
+## Screenshots
+![Ranking page](./img/ranking.png)
+![In-game screenshot](./img/game.png)
 
 ## Users Credentials
-
-- username, password (plus any other requested info)
-- username, password (plus any other requested info)
+ melika.sadeghi | Melik@sadeghi001 
+ shayanizadi1 | Sh@yanizadi001 
+ sina_ghiabi | Sin@ghiabi001 
 
 ## Use of AI Tools
-Briefly describe whether you used any AI tools (e.g., ChatGPT, GitHub Copilot, Claude) while working on this project, for which purposes (e.g., clarifying concepts, debugging, generating code), and how you verified or adapted their output.
-If you did not use any AI tools, simply state so.
+I used ChatGPT and GitHub Copilot during the project. mainly for the UI parts and also to understand some backend stuff like how sessions work with passport and how to structure the route validation. I checked and modified everything myself to make sure it actually matched what the spec asked for.
+
